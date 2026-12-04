@@ -526,7 +526,7 @@
 
                     <td class="field-name">Prepared by:</td>
 
-                    <td><input type="text" id="preparedBy" value="" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="preparedBy" autocomplete="off" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -534,7 +534,7 @@
 
                     <td class="field-name">Check by:</td>
 
-                    <td><input type="text" id="checkBy" value="" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="checkBy" autocomplete="off" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -542,7 +542,7 @@
 
                     <td class="field-name">Received by:</td>
 
-                    <td><input type="text" id="receivedBy" value="" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="receivedBy" autocomplete="off" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -550,7 +550,7 @@
 
                     <td class="field-name">Delivered:</td>
 
-                    <td><input type="text" id="deliveredBy" value="" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="deliveredBy" autocomplete="off" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -1125,13 +1125,13 @@
 
             document.getElementById('sirStatus').value = data.sirStatus || '';
 
-            document.getElementById('preparedBy').value = data.preparedBy || '';
+            document.getElementById('preparedBy').value = '';
 
-            document.getElementById('checkBy').value = data.checkBy || '';
+            document.getElementById('checkBy').value = '';
 
-            document.getElementById('receivedBy').value = data.receivedBy || '';
+            document.getElementById('receivedBy').value = '';
 
-            document.getElementById('deliveredBy').value = data.deliveredBy || '';
+            document.getElementById('deliveredBy').value = '';
 
             document.getElementById('deliveryDate').value = data.deliveryDate || '';
 
