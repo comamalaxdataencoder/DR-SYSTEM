@@ -237,7 +237,7 @@
 
             <h1>I-JIN INTERNATIONAL</h1>
 
-            <p>Delivery Receipt & Google Drive Sync System | Phase 8A.15</p>
+            <p>Delivery Receipt & Google Drive Sync System | Phase 8A.16</p>
 
         </div>
 
@@ -2695,11 +2695,44 @@ window.exportBatch814=function(){if(userRole!=='admin'||!batch814Report.length)r
             });
 
             row.append(reset);
+            if (staff.active) {
+                const set = document.createElement('button');
+                set.type = 'button'; set.className = 'btn-blue'; set.textContent = 'Set New Password';
+                set.onclick = () => passwordDialog16(staff);
+                row.append(set);
+            }
+
 
         }
 
         return row;
 
+    }
+
+    function passwordDialog16(staff) {
+        if (userRole !== 'admin' || !authUser) return;
+        const owner = authUser.uid;
+        const dialog = document.createElement('dialog');
+        dialog.style.cssText='background:#1c2636;color:white;border:1px solid #475569;border-radius:12px;padding:24px;width:min(420px,90vw)';
+        const heading=document.createElement('h3'); heading.textContent='Set New Password — '+staff.name;
+        const field=document.createElement('input'); field.type='password'; field.autocomplete='new-password'; field.minLength=12; field.maxLength=128; field.style.width='100%';
+        const status=document.createElement('p'); status.setAttribute('role','status'); status.textContent='12–128 characters. Copy before closing. Existing password cannot be retrieved.';
+        const actions=document.createElement('div'); actions.className='actions';
+        function button(label,fn){const b=document.createElement('button');b.type='button';b.className='btn-blue';b.textContent=label;b.onclick=fn;actions.append(b);return b;}
+        const generate=button('Generate',()=>{field.value=Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('')+'Aa!1';});
+        button('Show / Hide',()=>{field.type=field.type==='password'?'text':'password';});
+        const copy=button('Copy',async()=>{try{await navigator.clipboard.writeText(field.value);status.textContent='Copied. Share securely.';}catch{status.textContent='Clipboard unavailable; select and copy manually.';}});
+        const save=button('Set Password',async()=>{
+            if(userRole!=='admin'||authUser?.uid!==owner){dialog.close();return;}
+            if(field.value.length<12||field.value.length>128){status.textContent='Use 12–128 characters.';return;}
+            if(!confirm('Replace the existing password for '+staff.email+'?'))return;
+            save.disabled=true;generate.disabled=true;field.readOnly=true;
+            try{const result=await api('/api/admin/staff/'+encodeURIComponent(staff.uid)+'/set-password',{method:'POST',body:JSON.stringify({password:field.value})});status.textContent=result.auditLogged?'Password updated. Copy before closing.':'Password updated; activity log failed. Copy before closing.';}
+            catch(e){status.textContent=e.message;save.disabled=false;generate.disabled=false;field.readOnly=false;}
+        });
+        button('Close',()=>dialog.close());
+        dialog.append(heading,field,actions,status);document.body.append(dialog);
+        dialog.addEventListener('close',()=>{field.value='';dialog.remove();});dialog.showModal();
     }
 
     async function loadStaff() {
