@@ -196,6 +196,8 @@
 #authOverlay #authError{grid-column:1/-1;text-align:center;color:#ffb5b5;margin:0;overflow-wrap:anywhere;font-size:13px}#authOverlay #authError:empty{display:none}
 @media(max-width:650px){#authOverlay{padding:16px;align-items:center}.lamp-layout{grid-template-columns:1fr;gap:12px;max-width:390px}.lamp-stage{width:180px;justify-self:center}.lamp-beam{width:100%}#lampSwitch{height:58px}#lampSwitch span{height:42px}#authOverlay .lamp-card{padding:22px}#authOverlay[data-lit="false"] .lamp-card{display:none}}
 @media(prefers-reduced-motion:reduce){#authOverlay,#authOverlay *{transition:none!important}}
+
+#staffList > .staff-card16{display:grid;gap:12px;padding:16px;margin:12px 0;border:1px solid #354153;border-radius:12px;background:#1c2636;align-items:stretch}.staff-head16,.staff-pass16{display:flex;align-items:center;gap:10px}.staff-head16{justify-content:space-between}.staff-active16{color:#4ade80;background:#164334;border-radius:20px;padding:4px 10px}.staff-pass16 input{flex:1;min-width:0;background:#111827;color:white;border:1px solid #354153;border-radius:8px;padding:12px}.staff-actions16{display:grid;grid-template-columns:1fr 1fr;gap:8px}.staff-card16 button{min-height:38px}.staff-card16 button:disabled{opacity:.45}
 </style>
 
 
@@ -2628,88 +2630,27 @@ window.exportBatch814=function(){if(userRole!=='admin'||!batch814Report.length)r
         }
     }
 
+    const staffTemporaryPasswords = new Map();
     function staffRow(staff) {
-
-        const row = document.createElement('div');
-
-        const info = document.createElement('span');
-
-        const name = staff.name || staff.displayName || staff.email || 'Staff';
-
-        info.textContent = name + ' — ' + (staff.email || '') + ' — ' + (staff.active ? 'Active' : 'Inactive');
-
-        row.append(info);
-
-        if (staff.uid && staff.uid !== authUser.uid) {
-
-            const toggle = document.createElement('button');
-
-            toggle.className = staff.active ? 'btn-red' : 'btn-green';
-
-            toggle.textContent = staff.active ? 'Deactivate' : 'Activate';
-
-            toggle.addEventListener('click', async () => {
-
-                if (!confirm((staff.active ? 'Deactivate ' : 'Activate ') + name + '?')) return;
-
-                toggle.disabled = true;
-
-                try {
-
-                    await api('/api/admin/staff/' + encodeURIComponent(staff.uid), {
-
-                        method:'PATCH', body:JSON.stringify({active:!staff.active})
-
-                    });
-
-                    await loadStaff();
-
-                } catch (e) { document.getElementById('adminError').textContent=e.message; toggle.disabled=false; }
-
-            });
-
-            row.append(toggle);
-
-            const reset = document.createElement('button');
-
-            reset.className='btn-orange';
-
-            reset.textContent='Reset Password';
-
-            reset.addEventListener('click', async () => {
-
-                if (!confirm('Send a password reset email to ' + (staff.email || name) + '?')) return;
-
-                reset.disabled=true;
-
-                try {
-
-                    await api('/api/admin/staff/' + encodeURIComponent(staff.uid) + '/password', {method:'POST',body:'{}'});
-
-                    alert('Password reset request submitted.');
-
-                } catch(e) { document.getElementById('adminError').textContent=e.message; }
-
-                finally {reset.disabled=false;}
-
-            });
-
-            row.append(reset);
-            if (staff.active) {
-                const set = document.createElement('button');
-                set.type = 'button'; set.className = 'btn-blue'; set.textContent = 'Set New Password';
-                set.onclick = () => passwordDialog16(staff);
-                row.append(set);
-            }
-
-
-        }
-
-        return row;
-
+        const row=document.createElement('div'); row.className='staff-card16';
+        const name=staff.name||staff.displayName||staff.email||'Staff';
+        const owner=authUser.uid;
+        const allowed=()=>userRole==='admin'&&authUser?.uid===owner;
+        const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x;};
+        const head=el('div','staff-head16'); const info=el('div','');info.append(el('strong','',name),el('div','muted',staff.email||'Staff Account'));head.append(info,el('span',staff.active?'staff-active16':'muted',staff.active?'Active':'Inactive'));row.append(head);
+        const label=el('div','muted','Temporary Password');row.append(label);
+        const line=el('div','staff-pass16');const field=el('input');field.type='password';field.readOnly=true;field.autocomplete='off';field.setAttribute('aria-label','Temporary password');
+        const button=(label,cls,fn)=>{const x=el('button',cls,label);x.type='button';x.onclick=fn;return x;};
+        const view=button('View','btn-blue',()=>{if(!allowed())return;field.type=field.type==='password'?'text':'password';view.textContent=field.type==='password'?'View':'Hide';});
+        const copy=button('Copy','btn-blue',async()=>{if(!allowed())return;const pw=staffTemporaryPasswords.get(staff.uid);if(!pw)return;try{await navigator.clipboard.writeText(pw);copy.textContent='Copied';}catch{alert('Clipboard unavailable. Use View and copy manually.');}});
+        function refresh(){const pw=allowed()?staffTemporaryPasswords.get(staff.uid):null;field.type='password';field.value=pw||'';field.placeholder='Not available — reset password';view.textContent='View';copy.textContent='Copy';view.disabled=copy.disabled=!pw;}
+        line.append(field,view,copy);row.append(line);refresh();
+        const actions=el('div','staff-actions16');
+        const toggle=button(staff.active?'Deactivate':'Activate',staff.active?'btn-red':'btn-green',async()=>{if(!allowed()||!confirm((staff.active?'Deactivate ':'Activate ')+name+'?'))return;toggle.disabled=true;try{await api('/api/admin/staff/'+encodeURIComponent(staff.uid),{method:'PATCH',body:JSON.stringify({active:!staff.active})});staffTemporaryPasswords.delete(staff.uid);await loadStaff();}catch(e){document.getElementById('adminError').textContent=e.message;toggle.disabled=false;}});
+        const reset=button('Reset Password','btn-orange',()=>{if(!allowed())return;passwordDialog16(staff,refresh);});reset.disabled=!staff.active;actions.append(toggle,reset);row.append(actions);return row;
     }
 
-    function passwordDialog16(staff) {
+    function passwordDialog16(staff,refresh) {
         if (userRole !== 'admin' || !authUser) return;
         const owner = authUser.uid;
         const dialog = document.createElement('dialog');
@@ -2727,10 +2668,10 @@ window.exportBatch814=function(){if(userRole!=='admin'||!batch814Report.length)r
             if(field.value.length<12||field.value.length>128){status.textContent='Use 12–128 characters.';return;}
             if(!confirm('Replace the existing password for '+staff.email+'?'))return;
             save.disabled=true;generate.disabled=true;field.readOnly=true;
-            try{const result=await api('/api/admin/staff/'+encodeURIComponent(staff.uid)+'/set-password',{method:'POST',body:JSON.stringify({password:field.value})});status.textContent=result.auditLogged?'Password updated. Copy before closing.':'Password updated; activity log failed. Copy before closing.';}
+            try{const result=await api('/api/admin/staff/'+encodeURIComponent(staff.uid)+'/set-password',{method:'POST',body:JSON.stringify({password:field.value})});if( userRole==='admin' && authUser?.uid===owner){staffTemporaryPasswords.set(staff.uid,field.value);refresh();}status.textContent=result.auditLogged?'Password updated. Copy before closing.':'Password updated; activity log failed. Copy before closing.';}
             catch(e){status.textContent=e.message;save.disabled=false;generate.disabled=false;field.readOnly=false;}
         });
-        button('Close',()=>dialog.close());
+        button('Reset via Email',async()=>{if(userRole!=='admin'||authUser?.uid!==owner||!confirm('Send password reset email?'))return;try{await api('/api/admin/staff/'+encodeURIComponent(staff.uid)+'/password',{method:'POST',body:'{}'});staffTemporaryPasswords.delete(staff.uid);refresh();status.textContent='Password reset email requested.';}catch(e){status.textContent=e.message;}});button('Close',()=>dialog.close());
         dialog.append(heading,field,actions,status);document.body.append(dialog);
         dialog.addEventListener('close',()=>{field.value='';dialog.remove();});dialog.showModal();
     }
@@ -2847,7 +2788,7 @@ window.exportBatch814=function(){if(userRole!=='admin'||!batch814Report.length)r
 
             auth.onAuthStateChanged(firebaseAuth,async user=>{
 
-                clearExecutionView();authUser=user;document.getElementById('authOverlay').hidden=false;document.getElementById('appShell').hidden=true;document.getElementById('authError').textContent='';
+                staffTemporaryPasswords.clear();document.getElementById('staffList').replaceChildren();clearExecutionView();authUser=user;document.getElementById('authOverlay').hidden=false;document.getElementById('appShell').hidden=true;document.getElementById('authError').textContent='';
 
                 document.getElementById('adminWindow').hidden=true;document.getElementById('encodingWindow').hidden=true;document.getElementById('adminBtn').hidden=true;document.getElementById('encodingBtn').hidden=true;userRole=null;
 
