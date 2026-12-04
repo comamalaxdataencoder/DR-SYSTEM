@@ -426,7 +426,7 @@
 
             <span>Retail Partners / Shop Gallery View</span>
 
-            <span style="color: #38bdf8;">Pumili ng shop para sa DR encoding</span>
+            <span style="color: #38bdf8;">Select a shop for DR encoding</span>
 
         </div>
 
@@ -526,7 +526,7 @@
 
                     <td class="field-name">Prepared by:</td>
 
-                    <td><input type="text" id="preparedBy" value="CHADY" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="preparedBy" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -534,7 +534,7 @@
 
                     <td class="field-name">Check by:</td>
 
-                    <td><input type="text" id="checkBy" value="JEN" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="checkBy" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -542,7 +542,7 @@
 
                     <td class="field-name">Received by:</td>
 
-                    <td><input type="text" id="receivedBy" value="STORE PERSONNEL" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="receivedBy" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -550,7 +550,7 @@
 
                     <td class="field-name">Delivered:</td>
 
-                    <td><input type="text" id="deliveredBy" value="AARON" oninput="autoSaveDraft()"></td>
+                    <td><input type="text" id="deliveredBy" value="" oninput="autoSaveDraft()"></td>
 
                 </tr>
 
@@ -2859,13 +2859,13 @@ window.exportBatch814=function(){if(userRole!=='admin'||!batch814Report.length)r
 
         document.getElementById('sirStatus').value = 'PENDING';
 
-        document.getElementById('preparedBy').value = 'CHADY';
+        document.getElementById('preparedBy').value = '';
 
-        document.getElementById('checkBy').value = 'JEN';
+        document.getElementById('checkBy').value = '';
 
-        document.getElementById('receivedBy').value = 'STORE PERSONNEL';
+        document.getElementById('receivedBy').value = '';
 
-        document.getElementById('deliveredBy').value = 'AARON';
+        document.getElementById('deliveredBy').value = '';
 
         ['deliveryDate','drNo','deliverySchedule','totalBoxes','storeCode','deliverTo'].forEach(id => {
 
