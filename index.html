@@ -174,6 +174,28 @@
 #itemsTable th:nth-child(13) { min-width: 145px; }
 #itemsTable td input, #itemsTable td textarea { padding: 5px 3px; }
 @media print { #itemsTable { min-width: 0; table-layout: fixed; } #itemsTable th { min-width: 0 !important; overflow-wrap: anywhere; } }
+
+#authOverlay[hidden]{display:none!important}
+#authOverlay{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100dvh - 40px);border-radius:22px;background:radial-gradient(ellipse at 25% 45%,#132a33,#080f16 70%);transition:background .6s;padding:24px;color:#eaf6fa}
+#authOverlay[data-lit="true"]{background:radial-gradient(ellipse at 29% 43%,#164957,#0b202b 42%,#080f16 80%)}
+.lamp-layout{display:grid;grid-template-columns:minmax(240px,340px) minmax(280px,390px);align-items:center;gap:40px;width:min(100%,790px)}
+.lamp-stage{position:relative;min-width:0;aspect-ratio:300/380;display:flex;align-items:flex-start;justify-content:center}
+.lamp-art{width:100%;position:relative;z-index:1;overflow:visible}.lamp-bulb{fill:#293b43;transition:fill .4s,filter .4s}
+.lamp-beam{position:absolute;top:27%;left:48%;width:125%;height:67%;background:linear-gradient(135deg,#54eaff66,transparent 75%);clip-path:polygon(0 0,18% 0,100% 100%,0 70%);filter:blur(12px);opacity:0;transition:opacity .5s;pointer-events:none}
+#authOverlay[data-lit="true"] .lamp-bulb{fill:#bafaff;filter:drop-shadow(0 0 12px #00e5ff)}
+#authOverlay[data-lit="true"] .lamp-beam{opacity:1}
+#lampSwitch{position:absolute;z-index:3;top:28%;left:52%;width:48px;height:92px;padding:0;background:transparent;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translateX(-50%)}
+#lampSwitch span{height:70px;width:2px;background:#c5a36b;position:relative;transition:transform .2s}#lampSwitch span:after{content:'';position:absolute;bottom:-7px;left:-6px;width:14px;height:18px;border-radius:50%;background:#d7b77b;box-shadow:0 0 14px #00cfe888}#lampSwitch:active span{transform:translateY(10px)}
+#lampHint{position:absolute;bottom:0;text-align:center;font-size:13px;color:#a6c2cb;margin:0}
+#authOverlay .lamp-card{width:100%;box-sizing:border-box;background:#0b1721ed;border:1px solid #28434f;border-radius:20px;padding:32px;box-shadow:0 24px 65px #0008;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,transform .4s,visibility .4s}
+#authOverlay[data-lit="true"] .lamp-card{opacity:1;visibility:visible;transform:none}
+.lamp-brand{font-size:11px;letter-spacing:1.8px;color:#57d8e8;font-weight:700;margin-bottom:18px}.lamp-card h2{font-size:28px;color:#f4fbff;margin:0}.lamp-sub,.lamp-footer{font-size:13px;color:#9bb2bf;margin:8px 0}.lamp-footer{text-align:center;margin-top:22px}
+#authOverlay .lamp-card form{gap:9px;margin-top:26px}#authOverlay .lamp-card label{font-size:12px;color:#c4d6df;margin-top:5px}#authOverlay .lamp-card input{background:#14232e;border:1px solid #2c424e;border-radius:9px;color:#fff;box-sizing:border-box;min-width:0}#authOverlay .lamp-card input:focus{outline:2px solid #23c9dc;outline-offset:1px}
+.lamp-password{position:relative}.lamp-password input{padding-right:65px!important}#lampPasswordToggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:8px;background:transparent;border:0;color:#65dbe9;font-size:12px;cursor:pointer}
+#authOverlay .lamp-submit{margin-top:12px;background:linear-gradient(100deg,#42e6ee,#00a8c9);color:#06212b;border:0;border-radius:9px;font-weight:700;box-shadow:0 0 22px #00b9d333}
+#authOverlay #authError{grid-column:1/-1;text-align:center;color:#ffb5b5;margin:0;overflow-wrap:anywhere;font-size:13px}#authOverlay #authError:empty{display:none}
+@media(max-width:650px){#authOverlay{padding:16px;align-items:center}.lamp-layout{grid-template-columns:1fr;gap:12px;max-width:390px}.lamp-stage{width:180px;justify-self:center}.lamp-beam{width:100%}#lampSwitch{height:58px}#lampSwitch span{height:42px}#authOverlay .lamp-card{padding:22px}#authOverlay[data-lit="false"] .lamp-card{display:none}}
+@media(prefers-reduced-motion:reduce){#authOverlay,#authOverlay *{transition:none!important}}
 </style>
 
 
@@ -184,7 +206,28 @@
 
 
 
-<div id="authOverlay"><div class="auth-card"><h2 style="color:#38bdf8">I-JIN DR SYSTEM</h2><p style="margin:10px 0">Staff / Admin Sign In</p><form id="loginForm"><input id="loginEmail" type="email" placeholder="Work email" autocomplete="username" required><input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" required><button type="submit" class="btn-blue">Sign In</button></form><p id="authError" role="alert" style="margin-top:12px"></p></div></div>
+<div id="authOverlay" data-lit="false">
+ <div class="lamp-layout">
+  <div class="lamp-stage">
+   <div class="lamp-beam"></div>
+   <svg class="lamp-art" viewBox="0 0 300 340" aria-hidden="true">
+    <defs><linearGradient id="lampMetal"><stop stop-color="#151e25"/><stop offset=".5" stop-color="#65747b"/><stop offset="1" stop-color="#10181e"/></linearGradient></defs>
+    <ellipse cx="115" cy="310" rx="77" ry="13" fill="#080f15"/><ellipse cx="115" cy="304" rx="65" ry="10" fill="url(#lampMetal)"/>
+    <path d="M115 301 L75 174 L150 79" stroke="#71818a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M115 301 L75 174 L150 79" stroke="#25343b" stroke-width="5" fill="none"/>
+    <g fill="#c5a36b" stroke="#71552e" stroke-width="3"><circle cx="115" cy="301" r="10"/><circle cx="75" cy="174" r="9"/></g>
+    <g transform="rotate(19 157 86)"><path d="M101 103 Q103 24 157 24 Q211 24 213 103Z" fill="url(#lampMetal)" stroke="#51636b" stroke-width="2"/><ellipse class="lamp-bulb" cx="157" cy="103" rx="56" ry="15"/></g>
+   </svg>
+   <button type="button" id="lampSwitch" aria-label="Turn lamp on" aria-pressed="false"><span></span></button>
+   <p id="lampHint">Pull the cord to turn on the light</p>
+  </div>
+  <div class="auth-card lamp-card" id="lampCard" inert>
+   <div class="lamp-brand">I-JIN INTERNATIONAL INC.</div><h2>Welcome back</h2><p class="lamp-sub">Sign in to the Delivery Receipt System</p>
+   <form id="loginForm"><label for="loginEmail">Work email</label><input id="loginEmail" type="email" placeholder="Enter your work email" autocomplete="username" required><label for="loginPassword">Password</label><div class="lamp-password"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="lampPasswordToggle" aria-label="Show password">Show</button></div><button type="submit" class="btn-blue lamp-submit">Sign In →</button></form>
+   <p class="lamp-footer">Authorized Admin &amp; Staff only</p>
+  </div>
+  <p id="authError" role="alert" aria-live="polite"></p>
+ </div>
+</div>
 
 <div class="container" id="appShell" hidden>
 
@@ -194,7 +237,7 @@
 
             <h1>I-JIN INTERNATIONAL</h1>
 
-            <p>Delivery Receipt & Google Drive Sync System | Phase 8A.14</p>
+            <p>Delivery Receipt & Google Drive Sync System | Phase 8A.15</p>
 
         </div>
 
@@ -231,7 +274,7 @@
 
       <div id="adminStaff" class="card admin-content"><h3>Staff Accounts</h3><p class="muted">Staff accounts are managed through the secure Cloudflare backend. Up to 9 active staff accounts.</p><form id="staffForm" class="staff-form"><label>Full name<input id="staffName" placeholder="Staff full name" required></label><label>Work email<input id="staffEmail" type="email" placeholder="staff\@company.com" required></label><label>Temporary password<input id="staffPassword" type="password" minlength="12" placeholder="At least 12 characters" required></label><button id="addStaffBtn" class="btn-green" type="submit">+ Add Staff</button></form><p id="adminError" role="alert"></p><button type="button" class="btn-blue" onclick="loadStaff()">↻ Refresh Staff List</button><div id="staffList" class="staff-list"></div></div>
 
-      <div id="adminRecords" class="card admin-content" hidden><h3>DR Records by Shop</h3><p class="muted">Counts reflect Google Drive after successful synchronization.</p><button class="btn-blue" onclick="adminRefreshCounts()">🔄 Refresh Counts</button><p id="adminCountStatus" class="muted" role="status"></p><div id="adminShopCounts" class="admin-shop-grid"></div><section class="card"><h3>Migration Center — Phase 8A.14</h3><p class="muted">Read-only live inventory. Pause encoding and Drive edits while scanning. Candidates may be tested by downloading one converted Excel locally. Select eligible records only. Verify local Excel tests before migration. Pause all encoding and Drive edits before migration.</p><button type="button" class="btn-blue" onclick="scanMigration813(this)">Scan Migration Preview</button><div class="actions"><button class="btn-blue" onclick="document.querySelectorAll('.migration814').forEach(c=>c.checked=true)">Select All Eligible</button><button class="btn-green" onclick="runBatch814(this)">Migrate Selected Records</button><button class="btn-teal" onclick="exportBatch814()">Export Migration Report</button></div><progress id="progress814" value="0" max="1" style="width:100%"></progress><pre id="report814" style="white-space:pre-wrap"></pre><p id="migrationStatus813" role="status">Not scanned.</p><div class="table-responsive" id="migrationRows813"></div></section><section class="card"><h3>Duplicate DR Monitoring — Phase 7I</h3><p class="muted">Read-only metadata and filename review. Does not inspect JSON contents or guarantee concurrent-save protection.</p><button id="dupRefresh7I" class="btn-blue">Scan Duplicate DRs</button> <button id="dupExport7I" class="btn-green" disabled>Export Duplicate Report (.xlsx)</button><p id="dupStatus7I" role="status">Not scanned.</p><pre id="dupRows7I" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><div id="dupCompare7K"></div></section></div>
+      <div id="adminRecords" class="card admin-content" hidden><h3>DR Records by Shop</h3><p class="muted">Counts reflect Google Drive after successful synchronization.</p><button class="btn-blue" onclick="adminRefreshCounts()">🔄 Refresh Counts</button><p id="adminCountStatus" class="muted" role="status"></p><div id="adminShopCounts" class="admin-shop-grid"></div><section class="card"><h3>Migration Center — Phase 8A.15</h3><p class="muted">Read-only live inventory. Pause encoding and Drive edits while scanning. Candidates may be tested by downloading one converted Excel locally. Select eligible records only. Verify local Excel tests before migration. Pause all encoding and Drive edits before migration.</p><button type="button" class="btn-blue" onclick="scanMigration813(this)">Scan Migration Preview</button><div class="actions"><button class="btn-blue" onclick="document.querySelectorAll('.migration814').forEach(c=>c.checked=true)">Select All Eligible</button><button class="btn-green" onclick="runBatch814(this)">Migrate Selected Records</button><button class="btn-teal" onclick="exportBatch814()">Export Migration Report</button></div><progress id="progress814" value="0" max="1" style="width:100%"></progress><pre id="report814" style="white-space:pre-wrap"></pre><p id="migrationStatus813" role="status">Not scanned.</p><div class="table-responsive" id="migrationRows813"></div></section><section class="card"><h3>Duplicate DR Monitoring — Phase 7I</h3><p class="muted">Read-only metadata and filename review. Does not inspect JSON contents or guarantee concurrent-save protection.</p><button id="dupRefresh7I" class="btn-blue">Scan Duplicate DRs</button> <button id="dupExport7I" class="btn-green" disabled>Export Duplicate Report (.xlsx)</button><p id="dupStatus7I" role="status">Not scanned.</p><pre id="dupRows7I" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><div id="dupCompare7K"></div></section></div>
 
       <div id="adminActivity" class="card admin-content" hidden>
         <h3>Recent Activity</h3><p class="muted">Server-recorded login, logout, DR saving, staff management and password reset requests.</p>
@@ -3203,6 +3246,14 @@ async function loadHistoryReceipt86(shop,file,button){
 
 
 
+<script>
+(()=>{const overlay=document.getElementById('authOverlay'), card=document.getElementById('lampCard'), toggle=document.getElementById('lampSwitch'), hint=document.getElementById('lampHint'), password=document.getElementById('loginPassword'), show=document.getElementById('lampPasswordToggle');
+function setLamp(on){overlay.dataset.lit=String(on);card.inert=!on;toggle.setAttribute('aria-pressed',String(on));toggle.setAttribute('aria-label',on?'Turn lamp off':'Turn lamp on');hint.textContent=on?'Pull the cord to turn off the light':'Pull the cord to turn on the light';if(!on){password.type='password';show.textContent='Show';show.setAttribute('aria-label','Show password');}}
+toggle.addEventListener('click',()=>setLamp(overlay.dataset.lit!=='true'));
+show.addEventListener('click',()=>{const visible=password.type==='password';password.type=visible?'text':'password';show.textContent=visible?'Hide':'Show';show.setAttribute('aria-label',visible?'Hide password':'Show password');});
+new MutationObserver(()=>{if(overlay.hidden){setLamp(false);password.value='';}}).observe(overlay,{attributes:true,attributeFilter:['hidden']});
+})();
+</script>
 </body>
 
 </html>
