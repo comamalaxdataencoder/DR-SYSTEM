@@ -239,7 +239,7 @@
 
             <h1>I-JIN INTERNATIONAL</h1>
 
-            <p>Delivery Receipt & Google Drive Sync System | Phase 8A.16</p>
+            <p>Delivery Receipt & Google Drive Sync System | Phase 8A.17</p>
 
         </div>
 
@@ -2772,7 +2772,7 @@ window.exportBatch814=function(){if(userRole!=='admin'||!batch814Report.length)r
 
             const firebaseApp=app.initializeApp(FIREBASE_CONFIG);
 
-            firebaseAuth=auth.getAuth(firebaseApp);firestoreDb=firestore.getFirestore(firebaseApp);
+            firebaseAuth=auth.initializeAuth(firebaseApp,{persistence:auth.browserSessionPersistence});firestoreDb=firestore.getFirestore(firebaseApp);
 
             document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();
 
